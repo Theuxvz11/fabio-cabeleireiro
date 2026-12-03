@@ -8,47 +8,25 @@ WhatsApp com a mensagem pronta. A confirmação é feita na conversa.
 
 ## Como abrir
 
-**Opção 1 — servidor local (recomendado).**
-Duplo clique em **`iniciar-servidor.bat`**. Ele abre o navegador em
-`http://localhost:8000`. Para parar, feche a janela preta ou pressione `Ctrl+C`.
+O site está publicado em **https://theuxvz11.github.io/fabio-cabeleireiro/**
 
-O servidor é um script PowerShell (`servidor.ps1`), sem instalar nada. Se a porta
-8000 estiver ocupada, mude `$porta` no início de `servidor.ps1`.
+Hospedagem: **GitHub Pages**, direto da branch `main`, sem servidor próprio.
+Cada `git push` publica uma versão nova em cerca de 1 minuto.
 
-**Opção 2 — abrir direto o arquivo.**
-Duplo clique em `index.html`. Funciona, mas o `localStorage` fica preso à origem
-`file://`; com o servidor local o comportamento é o mesmo do site publicado.
+Para editar, abra `index.html` no navegador (o site é estático, sem build e sem
+dependências) ou use a extensão Live Server do VS Code. Só o `localStorage` muda
+de comportamento com `file://`; no site publicado ele funciona normalmente.
 
-Se preferir outro servidor:
-
-```bash
-python -m http.server 8000          # com Python
-npx serve .                         # com Node
-```
-
-### Abrir no celular
-
-1. Deixe o celular na **mesma rede Wi-Fi** do computador.
-2. Rode o servidor (`iniciar-servidor.bat`). Ele mostra o endereço da rede,
-   algo como `http://192.168.1.2:8000`.
-3. No celular, abra esse endereço no navegador.
-
-O Windows bloqueia conexões de entrada na rede por padrão. Na primeira vez,
-execute **`liberar-firewall.bat`** (clique com o botão direito →
-*Executar como administrador*) para liberar a porta 8000.
-
-Se o celular não abrir:
-
-- confirme que está no mesmo Wi-Fi (aqui: `TP-LINK_RZ_5G`);
-- alguns roteadores têm "isolamento de clientes" (AP isolation) — desative;
-- o IP pode mudar se o roteador trocar o DHCP; o servidor sempre imprime o
-  endereço atual ao iniciar.
-
-Para remover a regra depois:
+### Publicar uma alteração
 
 ```bat
-netsh advfirewall firewall delete rule name="Fabio Cabeleireiro 8000"
+git add -A
+git commit -m "descreva a mudanca"
+git push
 ```
+
+Se a página não atualizar na hora, espere o build em
+*Settings → Pages* terminar e recarregue com `Ctrl+F5`.
 
 ## Estrutura
 
