@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendamento — Fábio Cabeleireiro</title>
+  <meta name="description" content="Agende seu horário no Fábio Cabeleireiro em cinco passos: serviço, data, horário e nome. A confirmação chega pelo WhatsApp.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/agendamento.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Fábio Cabeleireiro — página inicial">
+        <img class="brand__mark" src="assets/logo.svg" alt="" width="42" height="42">
+        <span class="brand__text">
+          <strong>FÁBIO</strong>
+          <small>CABELEIREIRO</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu" data-nav-toggle>
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="menu-principal" aria-label="Navegação principal" data-nav>
+        <a href="index.html">Início</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="agendamento.html">Agendamento</a>
+        <a href="contato.html">Contato</a>
+        <a class="btn btn--gold btn--sm" href="agendamento.html">Agendar horário</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="booking">
+      <div class="container container--narrow">
+        <header class="booking__head">
+          <p class="eyebrow eyebrow--center">Agendamento</p>
+          <h1 class="booking__title">Escolha seu horário</h1>
+          <p class="booking__lead">
+            Cinco passos rápidos. No final, a mensagem já vai pronta para o WhatsApp do
+            Fábio — você só confirma.
+          </p>
+        </header>
+
+        <div class="wizard">
+          <ol class="steps" aria-label="Etapas do agendamento">
+            <li>
+              <button class="step" type="button" data-passo="1" data-state="current" aria-current="step">
+                <span class="step__num"><span>1</span></span>
+                <span>Serviço</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" type="button" data-passo="2" data-state="pending" disabled>
+                <span class="step__num"><span>2</span></span>
+                <span>Data</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" type="button" data-passo="3" data-state="pending" disabled>
+                <span class="step__num"><span>3</span></span>
+                <span>Horário</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" type="button" data-passo="4" data-state="pending" disabled>
+                <span class="step__num"><span>4</span></span>
+                <span>Nome</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" type="button" data-passo="5" data-state="pending" disabled>
+                <span class="step__num"><span>5</span></span>
+                <span>Confirmar</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="step--mobile" aria-hidden="true">
+            <strong data-mobile-etapa>Etapa 1 de 5</strong>
+            <span data-mobile-rotulo>Serviço</span>
+          </div>
+
+          <form class="wizard__panel" data-form novalidate>
+            <!-- Etapa 1 — serviço -->
+            <fieldset class="panel" data-panel="1">
+              <legend class="panel__legend">
+                <span class="panel__kicker">Passo 1</span>
+                <span class="panel__title">Escolha o serviço</span>
+                <span class="panel__hint">Valores e tempos são uma referência; o ajuste é feito no atendimento.</span>
+              </legend>
+
+              <div class="option-list" data-servicos-opcoes></div>
+              <p class="field__error" data-erro="1" role="alert"></p>
+            </fieldset>
+
+            <!-- Etapa 2 — data -->
+            <fieldset class="panel" data-panel="2" hidden>
+              <legend class="panel__legend">
+                <span class="panel__kicker">Passo 2</span>
+                <span class="panel__title">Escolha o dia</span>
+                <span class="panel__hint">Atendimento de segunda a sábado, das 09:00 às 19:00 com pausa no almoço.</span>
+              </legend>
+
+              <div class="date-field">
+                <label class="field">
+                  <span class="field__label">Data <span>obrigatório</span></span>
+                  <input class="input" type="date" name="data" data-data required autocomplete="off">
+                </label>
+                <p class="field__hint">Ou escolha um dos próximos dias abaixo.</p>
+              </div>
+
+              <div class="quick-days" data-dias aria-label="Próximos dias disponíveis"></div>
+              <p class="field__error" data-erro="2" role="alert"></p>
+            </fieldset>
+
+            <!-- Etapa 3 — horário -->
+            <fieldset class="panel" data-panel="3" hidden>
+              <legend class="panel__legend">
+                <span class="panel__kicker">Passo 3</span>
+                <span class="panel__title">Escolha o horário</span>
+                <span class="panel__hint">Horários marcados como “aguardando” já foram pedidos neste navegador.</span>
+              </legend>
+
+              <div class="slots-day" data-horarios-dia></div>
+              <div class="slots" data-horarios></div>
+              <p class="field__error" data-erro="3" role="alert"></p>
+            </fieldset>
+
+            <!-- Etapa 4 — nome -->
+            <fieldset class="panel" data-panel="4" hidden>
+              <legend class="panel__legend">
+                <span class="panel__kicker">Passo 4</span>
+                <span class="panel__title">Como podemos te chamar?</span>
+                <span class="panel__hint">Sem cadastro e sem senha. O nome serve só para identificar o pedido.</span>
+              </legend>
+
+              <div class="name-fields">
+                <label class="field">
+                  <span class="field__label">Seu nome <span>obrigatório</span></span>
+                  <input class="input" type="text" name="nome" data-nome placeholder="Digite seu nome completo" autocomplete="name" maxlength="80" required>
+                </label>
+
+                <label class="field">
+                  <span class="field__label">Observações <span>opcional</span></span>
+                  <textarea class="textarea" name="observacoes" data-obs placeholder="Algum detalhe? Ex.: cabelo longo, química recente, referência de corte…" maxlength="300"></textarea>
+                </label>
+              </div>
+
+              <p class="field__error" data-erro="4" role="alert"></p>
+            </fieldset>
+
+            <!-- Etapa 5 — confirmação -->
+            <fieldset class="panel" data-panel="5" hidden>
+              <legend class="panel__legend">
+                <span class="panel__kicker">Passo 5</span>
+                <span class="panel__title">Confira seu agendamento</span>
+                <span class="panel__hint">Se algo estiver errado, toque em “editar”.</span>
+              </legend>
+
+              <div class="summary" data-resumo></div>
+
+              <div class="confirm-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.9-.9L3 21l1.9-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>
+                <p>
+                  Ao continuar, o WhatsApp abre com a mensagem pronta. O horário só fica
+                  confirmado depois da resposta do Fábio.
+                </p>
+              </div>
+            </fieldset>
+          </form>
+
+          <div class="wizard__footer">
+            <button class="btn btn--quiet" type="button" data-voltar hidden>Voltar</button>
+            <button class="btn btn--gold" type="button" data-continuar>Continuar</button>
+            <a class="btn btn--gold" href="#" data-wa target="_blank" rel="noopener" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.9-.9L3 21l1.9-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>
+              Confirmar pelo WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <p class="field__hint booking__alt">
+          Prefere falar direto? <a href="#" data-whatsapp-link>Chame no WhatsApp <span data-whatsapp-exibicao></span></a>.
+        </p>
+
+        <p class="sr-only" aria-live="polite" data-live></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Fábio Cabeleireiro — página inicial">
+            <img class="brand__mark" src="assets/logo.svg" alt="" width="42" height="42">
+            <span class="brand__text">
+              <strong>FÁBIO</strong>
+              <small>CABELEIREIRO</small>
+            </span>
+          </a>
+          <p>Estilo, qualidade e confiança. Seu visual, nossa inspiração!</p>
+          <a class="btn btn--gold btn--sm" href="#" data-whatsapp-link>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.9-.9L3 21l1.9-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>
+            Falar no WhatsApp
+          </a>
+        </div>
+
+        <div>
+          <p class="footer-title">Navegação</p>
+          <ul class="footer-list">
+            <li><a href="index.html">Início</a></li>
+            <li><a href="servicos.html">Serviços</a></li>
+            <li><a href="agendamento.html">Agendamento</a></li>
+            <li><a href="contato.html">Contato</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-title">Contato</p>
+          <ul class="footer-list">
+            <li><a href="#" data-whatsapp-link><span data-whatsapp-exibicao>(38) 98845-4493</span></a></li>
+            <li><span data-endereco>Endereço do salão</span></li>
+            <li><a href="#" data-instagram-link><span data-instagram>@fabiocabeleireiro</span></a></li>
+            <li>Seg a sáb · 09:00 – 19:00</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span data-ano>2026</span> Fábio Cabeleireiro. Todos os direitos reservados.</span>
+        <span>Estilo, qualidade e confiança</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/whatsapp.js"></script>
+  <script src="js/agendamento.js"></script>
+</body>
+</html>

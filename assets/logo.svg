@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Fábio Cabeleireiro">
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E0C084"/>
+      <stop offset="0.55" stop-color="#C6A056"/>
+      <stop offset="1" stop-color="#9A7736"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="94" height="94" rx="14" fill="#0B0B0C" stroke="url(#ouro)" stroke-width="2"/>
+  <path d="M48 14v8M48 74v8M14 48h8M74 48h8" stroke="url(#ouro)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M26 62V34h20M26 47h15" stroke="url(#ouro)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M58 62V34h9a7 7 0 0 1 0 14h-9M67 48l5 14" stroke="url(#ouro)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="48" cy="48" r="34" fill="none" stroke="url(#ouro)" stroke-width="1" opacity="0.45"/>
+</svg>

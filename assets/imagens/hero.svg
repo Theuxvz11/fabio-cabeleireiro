@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" role="img" aria-label="Composição abstrata em tons de preto e dourado representando fios de cabelo">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141312"/>
+      <stop offset="0.5" stop-color="#0B0B0C"/>
+      <stop offset="1" stop-color="#181612"/>
+    </linearGradient>
+    <linearGradient id="dourado" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9A7736"/>
+      <stop offset="0.45" stop-color="#C6A056"/>
+      <stop offset="0.75" stop-color="#E0C084"/>
+      <stop offset="1" stop-color="#B8934C"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="0.5" cy="0.28" r="0.55">
+      <stop offset="0" stop-color="#C6A056" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#C6A056" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="1100" fill="url(#fundo)"/>
+  <rect width="900" height="1100" fill="url(#luz)"/>
+
+  <g fill="none" stroke="url(#dourado)" stroke-linecap="round" opacity="0.9">
+    <path d="M-40 860C140 700 260 520 300 300S340 90 420 60" stroke-width="1.6"/>
+    <path d="M20 930C210 760 330 560 360 340S400 130 480 90" stroke-width="1.2" opacity="0.8"/>
+    <path d="M-80 780C110 640 220 470 250 260S280 60 350 20" stroke-width="0.9" opacity="0.55"/>
+    <path d="M120 1010C300 850 410 640 430 420S470 200 560 150" stroke-width="2" opacity="0.65"/>
+    <path d="M240 1080C400 940 500 740 520 520S560 300 660 240" stroke-width="1.1" opacity="0.5"/>
+    <path d="M420 1100C560 960 640 780 660 580S700 380 800 320" stroke-width="1.8" opacity="0.75"/>
+    <path d="M600 1120C720 980 790 820 800 640S830 460 900 410" stroke-width="1" opacity="0.4"/>
+  </g>
+
+  <g fill="none" stroke="url(#dourado)" opacity="0.35">
+    <circle cx="620" cy="300" r="210" stroke-width="1"/>
+    <circle cx="620" cy="300" r="150" stroke-width="0.7"/>
+    <circle cx="620" cy="300" r="270" stroke-width="0.5"/>
+  </g>
+
+  <g fill="url(#dourado)" opacity="0.85">
+    <circle cx="620" cy="300" r="3"/>
+    <circle cx="300" cy="300" r="2"/>
+  </g>
+
+  <rect x="36" y="36" width="828" height="1028" fill="none" stroke="url(#dourado)" stroke-width="1" opacity="0.5"/>
+</svg>

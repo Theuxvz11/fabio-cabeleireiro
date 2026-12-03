@@ -1,0 +1,31 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Imagem ilustrativa de serviço">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171614"/>
+      <stop offset="0.55" stop-color="#0b0b0c"/>
+      <stop offset="1" stop-color="#1c1813"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6b2f"/>
+      <stop offset="0.5" stop-color="#c6a056"/>
+      <stop offset="1" stop-color="#e6cc95"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="0.72" cy="0.24" r="0.7">
+      <stop offset="0" stop-color="#c6a056" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#c6a056" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#luz)"/>
+  <g transform="rotate(16 400 300) translate(80 0)" fill="none" stroke="url(#gold)" stroke-linecap="round">
+    <path d="M-60 720C120 560 250 380 300 170S340 -20 430 -60" stroke-width="1.4" opacity="0.75"/>
+    <path d="M60 760C240 590 350 400 390 190S430 0 520 -40" stroke-width="1" opacity="0.55"/>
+    <path d="M190 800C360 630 450 440 480 250S520 60 610 10" stroke-width="1.8" opacity="0.6"/>
+    <path d="M330 820C490 660 570 480 590 300S630 120 720 60" stroke-width="0.9" opacity="0.4"/>
+    <path d="M470 840C610 690 680 520 700 350S740 180 830 120" stroke-width="1.2" opacity="0.45"/>
+    <circle cx="640" cy="170" r="150" stroke-width="0.8" opacity="0.3"/>
+    <circle cx="640" cy="170" r="96" stroke-width="0.6" opacity="0.2"/>
+  </g>
+  <circle cx="640" cy="170" r="3" fill="url(#gold)" opacity="0.8"/>
+  <rect x="22" y="22" width="756" height="556" fill="none" stroke="url(#gold)" stroke-width="1" opacity="0.32"/>
+</svg>
