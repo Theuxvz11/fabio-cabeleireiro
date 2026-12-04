@@ -964,3 +964,17 @@
   color: var(--color-gold);
   opacity: 0.8;
 }
+
+/* O aviso ocupa a largura toda da grade de horários, não uma célula */
+.slots .empty-state {
+  grid-column: 1 / -1;
+}
+
+.empty-state p {
+  max-width: 38ch;
+}
+
+.empty-state__action {
+  justify-self: center;
+  margin-top: var(--spacing-2);
+}

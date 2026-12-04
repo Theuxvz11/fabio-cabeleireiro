@@ -304,6 +304,41 @@
      Etapa 3 — horários
      ------------------------------------------------------------------------ */
 
+  /**
+   * Primeiro dia a partir de amanhã que ainda tenha horário livre para a
+   * duração do serviço escolhido. Serve para o atalho do estado vazio.
+   */
+  function proximoDiaComHorario() {
+    const servico = U.servicoPorId(estado.servico);
+    const duracao = servico ? servico.duracao : 30;
+
+    for (let i = 1; i <= F.agenda.diasAFrente; i += 1) {
+      const data = U.somarDias(new Date(), i);
+      if (!U.diaAberto(data)) continue;
+
+      const iso = U.toISO(data);
+      const temVaga = U.horariosDoDia(iso, duracao).some(function (hora) {
+        return !U.estaOcupado(iso, hora);
+      });
+
+      if (temVaga) return iso;
+    }
+
+    return null;
+  }
+
+  function irParaProximoDia() {
+    const iso = proximoDiaComHorario();
+
+    if (!iso) {
+      mostrarErro(3, 'Não encontrei outro dia livre na agenda. Fale com o Fábio pelo WhatsApp.');
+      return;
+    }
+
+    escolherData(iso);
+    anunciar('Próximo dia disponível: ' + U.dataLonga(iso) + '. Escolha o horário.');
+  }
+
   function desenharHorarios() {
     if (!listaHorarios) return;
     listaHorarios.innerHTML = '';
@@ -324,12 +359,28 @@
     }
 
     if (!horarios.length) {
+      const ehHoje = estado.data === U.hojeISO();
+
       listaHorarios.innerHTML =
         '<div class="empty-state">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' +
-          '<strong>Sem horários neste dia</strong>' +
-          '<p>Escolha outra data — ou fale com o Fábio pelo WhatsApp para combinar um horário.</p>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' +
+          '</svg>' +
+          '<strong>' +
+            (ehHoje ? 'Não há mais horários hoje' : 'Sem horários neste dia') +
+          '</strong>' +
+          '<p>' +
+            (ehHoje
+              ? 'O expediente de hoje já terminou ou não há tempo hábil para este serviço. Veja o próximo dia com vaga — ou fale com o Fábio pelo WhatsApp.'
+              : 'Nenhum horário deste dia comporta a duração do serviço escolhido. Escolha outra data — ou fale com o Fábio pelo WhatsApp para combinar um horário.') +
+          '</p>' +
+          '<button type="button" class="btn btn--gold empty-state__action" data-proximo-dia>' +
+            'Ver próximo dia' +
+          '</button>' +
         '</div>';
+
+      const atalho = listaHorarios.querySelector('[data-proximo-dia]');
+      if (atalho) atalho.addEventListener('click', irParaProximoDia);
       return;
     }
 
@@ -532,7 +583,22 @@
 
     if (etapa === 3) {
       if (!estado.hora) {
-        mostrarErro(3, 'Escolha um horário para continuar.');
+        const servico = U.servicoPorId(estado.servico);
+        const livres = estado.data
+          ? U.horariosDoDia(estado.data, servico ? servico.duracao : 30)
+          : [];
+
+        if (!livres.length) {
+          mostrarErro(
+            3,
+            estado.data === U.hojeISO()
+              ? 'Não há mais horários hoje. Toque em “Ver próximo dia”.'
+              : 'Não há horários neste dia. Escolha outra data.'
+          );
+        } else {
+          mostrarErro(3, 'Escolha um horário para continuar.');
+        }
+
         return false;
       }
       return true;
