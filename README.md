@@ -68,7 +68,7 @@ Quase tudo está em **`js/config.js`**:
 | `agenda.diasAbertos` | Dias de funcionamento (`0` = domingo … `6` = sábado) |
 | `agenda.faixas` | Faixas de atendimento, ex.: `[['09:00','12:00'],['13:30','19:00']]` |
 | `agenda.intervaloMinutos` | Intervalo entre horários (30) |
-| `agenda.diasAFrente` | Até quantos dias a cliente pode agendar (60) |
+| `agenda.diasAFrente` | Até quantos dias a cliente pode agendar (360 = 1 ano) |
 | `agenda.bloquearRepetidos` | `true` = horário já pedido neste navegador aparece como “aguardando” |
 | `servicos` | Nome, categoria, preço, duração, descrição, imagem e destaque |
 
@@ -85,7 +85,9 @@ A foto do topo é `assets/imagens/hero.svg` (recomendado 900×1100).
 ## Como funciona o agendamento
 
 1. **Serviço** — o valor e a duração definem quantos horários cabem no dia.
-2. **Data** — de segunda a sábado; domingo não aparece.
+2. **Data** — carrossel de 30 dias por página, até 1 ano à frente; de segunda a
+   sábado (domingo aparece como “fechado”). Arraste para o lado ou use as
+   bolinhas para trocar de página.
 3. **Horário** — gerado a partir das faixas de atendimento, já descontando a
    duração do serviço (não oferece horário que passe do fechamento).
 4. **Nome** — obrigatório; observações são opcionais.

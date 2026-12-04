@@ -28,6 +28,7 @@
 
   const fmtDiaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
   const fmtMes = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
+  const fmtMesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
 
   function preco(valor) {
     return fmtMoeda.format(valor);
@@ -72,6 +73,15 @@
 
   function mesCurto(data) {
     return fmtMes.format(data).replace('.', '').toUpperCase();
+  }
+
+  function mesLongo(data) {
+    const nome = fmtMesLongo.format(data);
+    return nome.charAt(0).toUpperCase() + nome.slice(1);
+  }
+
+  function mesAno(data) {
+    return mesLongo(data) + ' ' + data.getFullYear();
   }
 
   function somarDias(data, dias) {
@@ -190,6 +200,8 @@
     dataCurta: dataCurta,
     diaSemanaCurto: diaSemanaCurto,
     mesCurto: mesCurto,
+    mesLongo: mesLongo,
+    mesAno: mesAno,
     somarDias: somarDias,
     diaAberto: diaAberto,
     horariosDoDia: horariosDoDia,

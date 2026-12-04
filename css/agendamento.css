@@ -172,6 +172,8 @@
   border: 0;
   padding: 0;
   margin: 0;
+  /* fieldset nasce com min-width: min-content e estoura o painel no celular */
+  min-width: 0;
   animation: fade-step 0.35s var(--ease) both;
 }
 
@@ -366,31 +368,127 @@
    Etapa 2 — data
    -------------------------------------------------------------------------- */
 
-.date-field {
+.day-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  /* flex (e não grid) para o trilho aceitar a largura do painel no celular */
+  min-width: 0;
+}
+
+.day-carousel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.day-carousel__month {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.day-carousel__month-name {
+  white-space: nowrap;
+}
+
+.day-carousel__count {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.day-carousel__arrows {
+  display: none;
+  gap: 0.4rem;
+}
+
+.day-carousel__arrow {
   display: grid;
-  gap: var(--spacing-2);
-  padding: var(--spacing-4);
-  border: 1px solid rgba(245, 242, 236, 0.12);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-soft);
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
-.date-field .input {
-  background: var(--color-surface);
-  color-scheme: dark;
+.day-carousel__arrow svg {
+  width: 18px;
+  height: 18px;
 }
 
+.day-carousel__arrow:hover:not(:disabled) {
+  color: var(--color-gold-strong);
+  border-color: var(--color-gold);
+}
+
+.day-carousel__arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+/* Trilho: rolagem nativa no toque, arrasto com o mouse */
 .quick-days {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  min-width: 0;
+}
+
+.quick-days::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-days.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.quick-days.is-dragging .quick-day {
+  pointer-events: none;
+}
+
+.day-block {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding: 3px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.day-block__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   gap: var(--spacing-2);
+  align-content: start;
 }
 
 .quick-day {
   display: grid;
   justify-items: center;
-  gap: 0.15rem;
-  padding: var(--spacing-3) var(--spacing-2);
+  align-content: center;
+  gap: 0.1rem;
+  min-height: 74px;
+  padding: 0.55rem 0.2rem;
   border: 1px solid rgba(245, 242, 236, 0.12);
   border-radius: var(--radius-md);
   background: var(--color-bg-soft);
@@ -408,31 +506,183 @@
   border-color: var(--color-gold);
   background: var(--color-gold-soft);
   color: var(--color-text);
+  box-shadow: inset 0 0 0 1px rgba(198, 160, 86, 0.35);
 }
 
-.quick-day:disabled {
-  opacity: 0.35;
+.quick-day--today .quick-day__month {
+  color: var(--color-gold);
+}
+
+.quick-day--closed {
+  opacity: 0.34;
   cursor: not-allowed;
+  border-style: dashed;
+}
+
+.quick-day--closed .quick-day__month {
+  font-size: 0.5rem;
+  letter-spacing: 0.04em;
 }
 
 .quick-day__week {
   font-size: 0.625rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-gold);
 }
 
 .quick-day__num {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
+  color: var(--color-text);
 }
 
 .quick-day__month {
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-text-dim);
+}
+
+.day-carousel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.day-carousel__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+}
+
+.day-carousel__hint svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--color-gold);
+}
+
+.day-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.day-carousel__dot {
+  position: relative;
+  width: 26px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.day-carousel__dot::before {
+  content: "";
+  position: absolute;
+  inset: 19px 3px;
+  border-radius: 999px;
+  background: rgba(245, 242, 236, 0.2);
+  transition: background-color 0.2s var(--ease);
+}
+
+.day-carousel__dot:hover::before {
+  background: rgba(245, 242, 236, 0.45);
+}
+
+.day-carousel__dot[aria-current="true"]::before {
+  background: var(--color-gold);
+}
+
+@media (min-width: 721px) {
+  .day-carousel__arrows {
+    display: flex;
+  }
+}
+
+/* Celular: 30 dias por página, 5–6 colunas, para caber em 5–6 linhas */
+@media (max-width: 720px) {
+  .day-block__grid {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 0.35rem;
+  }
+
+  .quick-day {
+    min-height: 62px;
+    padding: 0.4rem 0.1rem;
+  }
+
+  .quick-day__week {
+    font-size: 0.5625rem;
+    letter-spacing: 0.06em;
+  }
+
+  .quick-day__num {
+    font-size: 1.05rem;
+  }
+
+  .quick-day__month {
+    font-size: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .quick-day--closed .quick-day__month {
+    font-size: 0.4375rem;
+    letter-spacing: 0;
+  }
+
+  /* 12 páginas = 12 bolinhas; menores e com rolagem de segurança */
+  .day-carousel__dots {
+    gap: 0.1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .day-carousel__dots::-webkit-scrollbar {
+    display: none;
+  }
+
+  .day-carousel__dot {
+    flex: none;
+    width: 20px;
+  }
+}
+
+/* Alternativa para quem prefere digitar a data */
+.date-alt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.date-alt summary {
+  padding: 0.3rem 0;
+  color: var(--color-text-dim);
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.date-alt summary:hover {
+  color: var(--color-text);
+}
+
+.date-alt .field {
+  margin-top: var(--spacing-2);
+}
+
+.date-alt .input {
+  background: var(--color-surface);
+  color-scheme: dark;
 }
 
 /* --------------------------------------------------------------------------

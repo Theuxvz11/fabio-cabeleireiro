@@ -34,8 +34,8 @@ window.FABIO = {
       ['13:30', '19:00'],
     ],
     intervaloMinutos: 30,
-    // Quantos dias para frente a cliente pode escolher
-    diasAFrente: 60,
+    // Quantos dias para frente a cliente pode escolher (360 = 1 ano = 12 páginas de 30 dias)
+    diasAFrente: 360,
     // Se true, um horário já pedido neste navegador aparece como
     // "aguardando confirmação" e não pode ser escolhido de novo.
     // Troque para false para desligar esse comportamento.

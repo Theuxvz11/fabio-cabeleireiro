@@ -115,15 +115,40 @@
                 <span class="panel__hint">Atendimento de segunda a sábado, das 09:00 às 19:00 com pausa no almoço.</span>
               </legend>
 
-              <div class="date-field">
-                <label class="field">
-                  <span class="field__label">Data <span>obrigatório</span></span>
-                  <input class="input" type="date" name="data" data-data required autocomplete="off">
-                </label>
-                <p class="field__hint">Ou escolha um dos próximos dias abaixo.</p>
+              <div class="day-carousel" data-carrossel>
+                <div class="day-carousel__head">
+                  <p class="day-carousel__month">
+                    <span class="day-carousel__month-name" data-mes-atual>—</span>
+                    <span class="day-carousel__count" data-pagina-atual></span>
+                  </p>
+                  <div class="day-carousel__arrows">
+                    <button type="button" class="day-carousel__arrow" data-carrossel-anterior aria-label="Ver quinzena anterior" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+                    </button>
+                    <button type="button" class="day-carousel__arrow" data-carrossel-proximo aria-label="Ver próxima quinzena">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="quick-days" data-dias role="group" aria-label="Dias disponíveis para agendamento"></div>
+
+                <div class="day-carousel__foot">
+                  <p class="day-carousel__hint">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg>
+                    Arraste para o lado e veja os outros dias
+                  </p>
+                  <div class="day-carousel__dots" data-pontos role="group" aria-label="Ir para um mês"></div>
+                </div>
               </div>
 
-              <div class="quick-days" data-dias aria-label="Próximos dias disponíveis"></div>
+              <details class="date-alt">
+                <summary>Prefiro digitar a data</summary>
+                <label class="field">
+                  <span class="field__label">Data</span>
+                  <input class="input" type="date" name="data" data-data required autocomplete="off">
+                </label>
+              </details>
               <p class="field__error" data-erro="2" role="alert"></p>
             </fieldset>
 

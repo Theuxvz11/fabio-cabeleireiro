@@ -23,6 +23,11 @@
   const listaServicos = document.querySelector('[data-servicos-opcoes]');
   const campoData = document.querySelector('[data-data]');
   const diasRapidos = document.querySelector('[data-dias]');
+  const mesAtual = document.querySelector('[data-mes-atual]');
+  const contadorPagina = document.querySelector('[data-pagina-atual]');
+  const pontosDias = document.querySelector('[data-pontos]');
+  const setaAnterior = document.querySelector('[data-carrossel-anterior]');
+  const setaProximo = document.querySelector('[data-carrossel-proximo]');
   const listaHorarios = document.querySelector('[data-horarios]');
   const rotuloDia = document.querySelector('[data-horarios-dia]');
   const campoNome = document.querySelector('[data-nome]');
@@ -39,6 +44,12 @@
 
   let etapa = 1;
   let salvo = false;
+
+  const DIAS_POR_BLOCO = 30;
+  let blocosDeDias = [];
+  let paginaAtual = 0;
+  let quadroDeRolagem = null;
+  let arrasto = null;
 
   const TOTAL = 5;
   const ROTULOS = ['Serviço', 'Data', 'Horário', 'Nome', 'Confirmar'];
@@ -109,46 +120,159 @@
 
   function limitesDeData() {
     const hoje = new Date();
-    const limite = U.somarDias(hoje, F.agenda.diasAFrente);
+    const ultimo = U.somarDias(hoje, F.agenda.diasAFrente - 1);
     if (campoData) {
       campoData.min = U.toISO(hoje);
-      campoData.max = U.toISO(limite);
+      campoData.max = U.toISO(ultimo);
     }
   }
 
-  function desenharDiasRapidos() {
-    if (!diasRapidos) return;
-    diasRapidos.innerHTML = '';
+  /**
+   * Monta as páginas do carrossel em blocos fixos de 30 dias.
+   * O rótulo mostra o mês (ou o intervalo de meses) coberto pela página.
+   */
+  function montarBlocos() {
+    const hoje = new Date();
+    const paginas = [];
 
-    let cursor = new Date();
-    let exibidos = 0;
-    let guarda = 0;
+    for (let i = 0; i < F.agenda.diasAFrente; i += DIAS_POR_BLOCO) {
+      const dias = [];
 
-    while (exibidos < 12 && guarda < F.agenda.diasAFrente + 7) {
-      guarda += 1;
-
-      if (U.diaAberto(cursor)) {
-        const iso = U.toISO(cursor);
-        const botao = document.createElement('button');
-        botao.type = 'button';
-        botao.className = 'quick-day';
-        botao.dataset.dia = iso;
-        botao.setAttribute('aria-pressed', estado.data === iso ? 'true' : 'false');
-        botao.innerHTML =
-          '<span class="quick-day__week">' + U.diaSemanaCurto(cursor) + '</span>' +
-          '<span class="quick-day__num">' + String(cursor.getDate()).padStart(2, '0') + '</span>' +
-          '<span class="quick-day__month">' + U.mesCurto(cursor) + '</span>';
-
-        botao.addEventListener('click', function () {
-          escolherData(iso);
-        });
-
-        diasRapidos.appendChild(botao);
-        exibidos += 1;
+      for (let j = i; j < Math.min(i + DIAS_POR_BLOCO, F.agenda.diasAFrente); j += 1) {
+        dias.push(U.somarDias(hoje, j));
       }
 
-      cursor = U.somarDias(cursor, 1);
+      if (!dias.length) break;
+
+      const primeiro = U.mesAno(dias[0]);
+      const ultimo = U.mesAno(dias[dias.length - 1]);
+
+      paginas.push({
+        rotulo: primeiro === ultimo ? primeiro : primeiro + ' – ' + ultimo,
+        dias: dias,
+      });
     }
+
+    return paginas;
+  }
+
+  function criarDia(data) {
+    const iso = U.toISO(data);
+    const aberto = U.diaAberto(data);
+    const hoje = iso === U.hojeISO();
+
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'quick-day';
+    botao.dataset.dia = iso;
+    botao.setAttribute('aria-pressed', estado.data === iso ? 'true' : 'false');
+
+    if (hoje) botao.classList.add('quick-day--today');
+    if (!aberto) botao.classList.add('quick-day--closed');
+
+    botao.innerHTML =
+      '<span class="quick-day__week">' + U.diaSemanaCurto(data) + '</span>' +
+      '<span class="quick-day__num">' + String(data.getDate()).padStart(2, '0') + '</span>' +
+      '<span class="quick-day__month">' +
+        (aberto ? (hoje ? 'hoje' : U.mesCurto(data)) : 'fechado') +
+      '</span>';
+
+    if (aberto) {
+      botao.addEventListener('click', function () {
+        escolherData(iso);
+      });
+    } else {
+      botao.disabled = true;
+      botao.title = 'Fechado neste dia';
+    }
+
+    return botao;
+  }
+
+  function montarPontos() {
+    if (!pontosDias) return;
+    pontosDias.innerHTML = '';
+
+    blocosDeDias.forEach(function (bloco, indice) {
+      const ponto = document.createElement('button');
+      ponto.type = 'button';
+      ponto.className = 'day-carousel__dot';
+      ponto.setAttribute('aria-label', 'Ver ' + bloco.rotulo + ', página ' + (indice + 1));
+      ponto.addEventListener('click', function () {
+        irParaPagina(indice);
+      });
+      pontosDias.appendChild(ponto);
+    });
+  }
+
+  function atualizarPagina(indice) {
+    if (!blocosDeDias.length) return;
+
+    paginaAtual = Math.max(0, Math.min(indice, blocosDeDias.length - 1));
+
+    if (mesAtual) mesAtual.textContent = blocosDeDias[paginaAtual].rotulo;
+
+    if (contadorPagina) {
+      contadorPagina.textContent = paginaAtual + 1 + ' de ' + blocosDeDias.length;
+    }
+
+    if (pontosDias) {
+      Array.from(pontosDias.children).forEach(function (ponto, i) {
+        ponto.setAttribute('aria-current', i === paginaAtual ? 'true' : 'false');
+      });
+    }
+
+    if (setaAnterior) setaAnterior.disabled = paginaAtual === 0;
+    if (setaProximo) setaProximo.disabled = paginaAtual === blocosDeDias.length - 1;
+  }
+
+  function irParaPagina(indice, suave) {
+    if (!diasRapidos) return;
+
+    const alvo = Math.max(0, Math.min(indice, blocosDeDias.length - 1));
+
+    diasRapidos.scrollTo({
+      left: alvo * diasRapidos.clientWidth,
+      behavior: suave === false ? 'auto' : 'smooth',
+    });
+
+    atualizarPagina(alvo);
+  }
+
+  function irParaData(iso) {
+    const indice = blocosDeDias.findIndex(function (bloco) {
+      return bloco.dias.some(function (data) {
+        return U.toISO(data) === iso;
+      });
+    });
+
+    if (indice >= 0) irParaPagina(indice, false);
+  }
+
+  function desenharDias() {
+    if (!diasRapidos) return;
+    diasRapidos.innerHTML = '';
+    blocosDeDias = montarBlocos();
+
+    blocosDeDias.forEach(function (bloco, indice) {
+      const secao = document.createElement('section');
+      secao.className = 'day-block';
+      secao.dataset.pagina = String(indice);
+      secao.setAttribute('aria-label', bloco.rotulo);
+
+      const grade = document.createElement('div');
+      grade.className = 'day-block__grid';
+
+      bloco.dias.forEach(function (data) {
+        grade.appendChild(criarDia(data));
+      });
+
+      secao.appendChild(grade);
+      diasRapidos.appendChild(secao);
+    });
+
+    montarPontos();
+    atualizarPagina(0);
   }
 
   function escolherData(iso) {
@@ -158,11 +282,9 @@
 
     if (campoData) campoData.value = iso;
 
-    if (diasRapidos) {
-      Array.from(diasRapidos.children).forEach(function (botao) {
-        botao.setAttribute('aria-pressed', botao.dataset.dia === iso ? 'true' : 'false');
-      });
-    }
+    document.querySelectorAll('.quick-day').forEach(function (botao) {
+      botao.setAttribute('aria-pressed', botao.dataset.dia === iso ? 'true' : 'false');
+    });
 
     if (!U.diaAberto(data)) {
       estado.data = null;
@@ -170,6 +292,7 @@
       return;
     }
 
+    irParaData(iso);
     limparErros();
     desenharHorarios();
   }
@@ -350,6 +473,9 @@
     if (etapa === 3) desenharHorarios();
     if (etapa === 5) desenharResumo();
 
+    /* Ao voltar para a data, mostra a quinzena que contém o dia escolhido */
+    if (etapa === 2 && estado.data) irParaData(estado.data);
+
     const titulo = document.querySelector('[data-panel="' + etapa + '"] .panel__title');
     if (titulo) {
       titulo.setAttribute('tabindex', '-1');
@@ -389,6 +515,11 @@
 
       if (iso < U.hojeISO()) {
         mostrarErro(2, 'Essa data já passou. Escolha uma data futura.');
+        return false;
+      }
+
+      if (campoData.max && iso > campoData.max) {
+        mostrarErro(2, 'Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
         return false;
       }
 
@@ -462,6 +593,74 @@
     });
   }
 
+  /* Carrossel de dias: rolagem nativa no toque, arrasto no mouse */
+  if (diasRapidos) {
+    diasRapidos.addEventListener(
+      'scroll',
+      function () {
+        if (quadroDeRolagem) return;
+        quadroDeRolagem = window.requestAnimationFrame(function () {
+          quadroDeRolagem = null;
+          const largura = diasRapidos.clientWidth || 1;
+          const indice = Math.round(diasRapidos.scrollLeft / largura);
+          if (indice !== paginaAtual) atualizarPagina(indice);
+        });
+      },
+      { passive: true }
+    );
+
+    diasRapidos.addEventListener('pointerdown', function (evento) {
+      if (evento.pointerType !== 'mouse' || evento.button !== 0) return;
+      arrasto = { x: evento.clientX, scroll: diasRapidos.scrollLeft, moveu: false };
+      diasRapidos.classList.add('is-dragging');
+      if (diasRapidos.setPointerCapture) {
+        diasRapidos.setPointerCapture(evento.pointerId);
+      }
+    });
+
+    diasRapidos.addEventListener('pointermove', function (evento) {
+      if (!arrasto) return;
+      const dx = evento.clientX - arrasto.x;
+      if (Math.abs(dx) > 4) arrasto.moveu = true;
+      diasRapidos.scrollLeft = arrasto.scroll - dx;
+    });
+
+    ['pointerup', 'pointercancel'].forEach(function (nome) {
+      diasRapidos.addEventListener(nome, function () {
+        if (!arrasto) return;
+
+        const moveu = arrasto.moveu;
+        arrasto = null;
+        diasRapidos.classList.remove('is-dragging');
+        if (!moveu) return;
+
+        irParaPagina(Math.round(diasRapidos.scrollLeft / (diasRapidos.clientWidth || 1)));
+
+        /* Um arrasto não deve selecionar o dia sem querer */
+        diasRapidos.addEventListener(
+          'click',
+          function (evento) {
+            evento.preventDefault();
+            evento.stopPropagation();
+          },
+          { capture: true, once: true }
+        );
+      });
+    });
+  }
+
+  if (setaAnterior) {
+    setaAnterior.addEventListener('click', function () {
+      irParaPagina(paginaAtual - 1);
+    });
+  }
+
+  if (setaProximo) {
+    setaProximo.addEventListener('click', function () {
+      irParaPagina(paginaAtual + 1);
+    });
+  }
+
   if (campoNome) {
     campoNome.addEventListener('input', function () {
       if (campoNome.value.trim().length >= 3) {
@@ -513,7 +712,7 @@
   function iniciar() {
     desenharServicos();
     limitesDeData();
-    desenharDiasRapidos();
+    desenharDias();
 
     if (campoNome) {
       const nomeSalvo = U.ultimoNome();
