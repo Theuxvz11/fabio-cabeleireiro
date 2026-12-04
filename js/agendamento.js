@@ -50,6 +50,7 @@
   let paginaAtual = 0;
   let quadroDeRolagem = null;
   let arrasto = null;
+  let ignorarCliqueAte = 0;
 
   const TOTAL = 5;
   const ROTULOS = ['Serviço', 'Data', 'Horário', 'Nome', 'Confirmar'];
@@ -179,6 +180,8 @@
 
     if (aberto) {
       botao.addEventListener('click', function () {
+        /* Um arrasto no trilho não deve selecionar o dia sem querer */
+        if (Date.now() < ignorarCliqueAte) return;
         escolherData(iso);
       });
     } else {
@@ -609,44 +612,43 @@
       { passive: true }
     );
 
+    /* O clique só continua indo para o botão do dia quando o ponteiro não
+       arrastou. Por isso não usamos setPointerCapture: ele redirecionaria o
+       evento de clique para o trilho e nenhum dia seria selecionado. */
     diasRapidos.addEventListener('pointerdown', function (evento) {
       if (evento.pointerType !== 'mouse' || evento.button !== 0) return;
-      arrasto = { x: evento.clientX, scroll: diasRapidos.scrollLeft, moveu: false };
-      diasRapidos.classList.add('is-dragging');
-      if (diasRapidos.setPointerCapture) {
-        diasRapidos.setPointerCapture(evento.pointerId);
-      }
+      arrasto = { x: evento.clientX, scroll: diasRapidos.scrollLeft, moveu: false, id: evento.pointerId };
     });
 
-    diasRapidos.addEventListener('pointermove', function (evento) {
-      if (!arrasto) return;
+    window.addEventListener('pointermove', function (evento) {
+      if (!arrasto || evento.pointerId !== arrasto.id) return;
+
       const dx = evento.clientX - arrasto.x;
-      if (Math.abs(dx) > 4) arrasto.moveu = true;
+      if (!arrasto.moveu) {
+        if (Math.abs(dx) < 6) return;
+        arrasto.moveu = true;
+        diasRapidos.classList.add('is-dragging');
+      }
+
+      evento.preventDefault();
       diasRapidos.scrollLeft = arrasto.scroll - dx;
     });
 
-    ['pointerup', 'pointercancel'].forEach(function (nome) {
-      diasRapidos.addEventListener(nome, function () {
-        if (!arrasto) return;
+    function encerrarArrasto(evento) {
+      if (!arrasto || (evento && evento.pointerId !== arrasto.id)) return;
 
-        const moveu = arrasto.moveu;
-        arrasto = null;
-        diasRapidos.classList.remove('is-dragging');
-        if (!moveu) return;
+      const moveu = arrasto.moveu;
+      arrasto = null;
+      diasRapidos.classList.remove('is-dragging');
 
-        irParaPagina(Math.round(diasRapidos.scrollLeft / (diasRapidos.clientWidth || 1)));
+      if (!moveu) return; /* clique normal: o botão do dia recebe o evento */
 
-        /* Um arrasto não deve selecionar o dia sem querer */
-        diasRapidos.addEventListener(
-          'click',
-          function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-          },
-          { capture: true, once: true }
-        );
-      });
-    });
+      ignorarCliqueAte = Date.now() + 400;
+      irParaPagina(Math.round(diasRapidos.scrollLeft / (diasRapidos.clientWidth || 1)));
+    }
+
+    window.addEventListener('pointerup', encerrarArrasto);
+    window.addEventListener('pointercancel', encerrarArrasto);
   }
 
   if (setaAnterior) {
