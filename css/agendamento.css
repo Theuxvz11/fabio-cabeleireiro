@@ -641,9 +641,11 @@
     letter-spacing: 0;
   }
 
-  /* 12 páginas = 12 bolinhas; menores e com rolagem de segurança */
+  /* 12 páginas = 12 bolinhas; ocupam a linha inteira sem rolagem */
   .day-carousel__dots {
-    gap: 0.1rem;
+    flex: 1 1 100%;
+    gap: 0;
+    margin-left: 0;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -654,8 +656,9 @@
   }
 
   .day-carousel__dot {
-    flex: none;
-    width: 20px;
+    flex: 1 1 20px;
+    width: auto;
+    max-width: 26px;
   }
 }
 
