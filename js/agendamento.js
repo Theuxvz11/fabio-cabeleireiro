@@ -372,14 +372,20 @@
     atualizarPagina(alvo);
   }
 
-  function irParaData(iso) {
+  function irParaData(iso, deslizar) {
     const indice = blocosDeDias.findIndex(function (bloco) {
       return bloco.dias.some(function (data) {
         return U.toISO(data) === iso;
       });
     });
 
-    if (indice >= 0) irParaPagina(indice, false);
+    if (indice < 0) return;
+
+    if (deslizar && diasRapidos) {
+      deslizarAte(indice * diasRapidos.clientWidth);
+    } else {
+      irParaPagina(indice, false);
+    }
   }
 
   function desenharDias() {
@@ -443,7 +449,7 @@
       return;
     }
 
-    irParaData(iso);
+    irParaData(iso, true);
     limparErros();
     desenharHorarios();
   }
@@ -812,8 +818,9 @@
   });
 
   /**
-   * Ao completar a data digitada: leva o carrossel até o dia (sem selecioná-lo)
-   * e avisa quando a data não serve. A seleção só acontece no Continuar.
+   * Ao completar a data digitada: destaca o dia (quando serve), desliza o
+   * carrossel até ele e rola a página até o carrossel. Não avança de etapa:
+   * quem segue é o botão Continuar.
    */
   function acompanharDataDigitada(texto) {
     const iso = brParaIso(texto);
@@ -829,9 +836,28 @@
       });
     });
 
-    if (indice >= 0 && diasRapidos) {
-      deslizarAte(indice * diasRapidos.clientWidth);
+    const data = U.parseISO(iso);
+    const serve =
+      U.diaAberto(data) &&
+      iso >= U.hojeISO() &&
+      (!limiteMaximo || iso <= limiteMaximo);
 
+    if (serve) {
+      /* marca o dia em dourado e desliza até ele */
+      escolherData(iso);
+    } else {
+      if (indice >= 0 && diasRapidos) deslizarAte(indice * diasRapidos.clientWidth);
+
+      if (!U.diaAberto(data)) {
+        mostrarErro(2, 'Não há atendimento nesse dia. Escolha outra data.');
+      } else if (iso < U.hojeISO()) {
+        mostrarErro(2, 'Essa data já passou. Escolha uma data futura.');
+      } else {
+        mostrarErro(2, 'Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
+      }
+    }
+
+    if (indice >= 0) {
       const carrossel = document.querySelector('.day-carousel');
       if (carrossel) {
         carrossel.scrollIntoView({
@@ -839,16 +865,6 @@
           block: 'start',
         });
       }
-    }
-
-    const data = U.parseISO(iso);
-
-    if (!U.diaAberto(data)) {
-      mostrarErro(2, 'Não há atendimento nesse dia. Escolha outra data.');
-    } else if (iso < U.hojeISO()) {
-      mostrarErro(2, 'Essa data já passou. Escolha uma data futura.');
-    } else if (limiteMaximo && iso > limiteMaximo) {
-      mostrarErro(2, 'Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
     }
   }
 
