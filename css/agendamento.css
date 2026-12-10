@@ -685,7 +685,8 @@
 
 .date-alt .input {
   background: var(--color-surface);
-  color-scheme: dark;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------

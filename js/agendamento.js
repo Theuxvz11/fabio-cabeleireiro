@@ -119,13 +119,48 @@
      Etapa 2 — data
      ------------------------------------------------------------------------ */
 
+  let limiteMaximo = null;
+
   function limitesDeData() {
     const hoje = new Date();
     const ultimo = U.somarDias(hoje, F.agenda.diasAFrente - 1);
-    if (campoData) {
-      campoData.min = U.toISO(hoje);
-      campoData.max = U.toISO(ultimo);
+    limiteMaximo = U.toISO(ultimo);
+  }
+
+  /** dd/mm/aaaa (ou aaaa-mm-dd) → ISO; null quando a data não existe. */
+  function brParaIso(texto) {
+    const t = String(texto || '').trim();
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+
+    const partes = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!partes) return null;
+
+    const dia = Number(partes[1]);
+    const mes = Number(partes[2]);
+    const ano = Number(partes[3]);
+    const data = new Date(ano, mes - 1, dia);
+
+    if (data.getFullYear() !== ano || data.getMonth() !== mes - 1 || data.getDate() !== dia) {
+      return null;
     }
+
+    return U.toISO(data);
+  }
+
+  function isoParaBr(iso) {
+    return String(iso || '').split('-').reverse().join('/');
+  }
+
+  /** Vai preenchendo as barras enquanto a pessoa digita só números. */
+  function formatarDataTexto(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '').slice(0, 8);
+    const partes = [digitos.slice(0, 2)];
+
+    if (digitos.length > 2) partes.push(digitos.slice(2, 4));
+    if (digitos.length > 4) partes.push(digitos.slice(4, 8));
+
+    return partes.filter(Boolean).join('/');
   }
 
   /**
@@ -278,20 +313,38 @@
     atualizarPagina(0);
   }
 
+  function marcarDia(iso) {
+    document.querySelectorAll('.quick-day').forEach(function (botao) {
+      botao.setAttribute('aria-pressed', botao.dataset.dia === iso ? 'true' : 'false');
+    });
+  }
+
   function escolherData(iso) {
     const data = U.parseISO(iso);
     estado.data = iso;
     estado.hora = null;
 
-    if (campoData) campoData.value = iso;
+    if (campoData) campoData.value = isoParaBr(iso);
+    marcarDia(iso);
 
-    document.querySelectorAll('.quick-day').forEach(function (botao) {
-      botao.setAttribute('aria-pressed', botao.dataset.dia === iso ? 'true' : 'false');
-    });
+    const recusar = function (mensagem) {
+      estado.data = null;
+      marcarDia(null);
+      mostrarErro(2, mensagem);
+    };
 
     if (!U.diaAberto(data)) {
-      estado.data = null;
-      mostrarErro(2, 'Não há atendimento nesse dia. Escolha outra data.');
+      recusar('Não há atendimento nesse dia. Escolha outra data.');
+      return;
+    }
+
+    if (iso < U.hojeISO()) {
+      recusar('Essa data já passou. Escolha uma data futura.');
+      return;
+    }
+
+    if (limiteMaximo && iso > limiteMaximo) {
+      recusar('Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
       return;
     }
 
@@ -554,12 +607,18 @@
     }
 
     if (etapa === 2) {
-      if (!campoData || !campoData.value) {
+      if (!campoData || !campoData.value.trim()) {
         mostrarErro(2, 'Escolha uma data para continuar.');
         return false;
       }
 
-      const iso = campoData.value;
+      const iso = brParaIso(campoData.value);
+
+      if (!iso) {
+        mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
+        return false;
+      }
+
       const data = U.parseISO(iso);
 
       if (!U.diaAberto(data)) {
@@ -572,11 +631,12 @@
         return false;
       }
 
-      if (campoData.max && iso > campoData.max) {
+      if (limiteMaximo && iso > limiteMaximo) {
         mostrarErro(2, 'Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
         return false;
       }
 
+      campoData.value = isoParaBr(iso);
       estado.data = iso;
       return true;
     }
@@ -656,9 +716,25 @@
   });
 
   if (campoData) {
+    campoData.addEventListener('input', function () {
+      /* aceita só números e vai montando dd/mm/aaaa; data colada em ISO passa direto */
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(campoData.value)) {
+        campoData.value = formatarDataTexto(campoData.value);
+      }
+      limparErros();
+
+      if (campoData.value.length === 10) {
+        const iso = brParaIso(campoData.value);
+        if (iso) escolherData(iso);
+        else mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
+      }
+    });
+
     campoData.addEventListener('change', function () {
-      if (!campoData.value) return;
-      escolherData(campoData.value);
+      if (!campoData.value.trim()) return;
+      const iso = brParaIso(campoData.value);
+      if (iso) escolherData(iso);
+      else mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
     });
   }
 
