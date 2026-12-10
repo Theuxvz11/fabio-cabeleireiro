@@ -396,7 +396,9 @@
 }
 
 .day-carousel__month-name {
+  display: inline-block;
   white-space: nowrap;
+  transform-origin: left center;
 }
 
 .day-carousel__count {
@@ -461,6 +463,11 @@
   scroll-snap-type: none;
   cursor: grabbing;
   user-select: none;
+}
+
+/* Durante o deslize automático o snap é desligado para a animação ser fluida */
+.quick-days.is-deslizando {
+  scroll-snap-type: none;
 }
 
 .quick-days.is-dragging .quick-day {

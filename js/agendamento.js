@@ -243,12 +243,106 @@
     });
   }
 
+  function reduzirMovimento() {
+    return !!(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  /* Deslize próprio do carrossel (o nativo não tem velocidade ajustável). */
+  let animacaoDoCarrossel = null;
+
+  function cancelarDeslize() {
+    if (animacaoDoCarrossel) {
+      window.cancelAnimationFrame(animacaoDoCarrossel);
+      animacaoDoCarrossel = null;
+    }
+    if (diasRapidos) diasRapidos.classList.remove('is-deslizando');
+  }
+
+  function deslizarAte(alvo) {
+    if (!diasRapidos || alvo == null) return;
+
+    cancelarDeslize();
+
+    const inicio = diasRapidos.scrollLeft;
+    const distancia = alvo - inicio;
+
+    if (Math.abs(distancia) < 1) return;
+
+    if (reduzirMovimento()) {
+      diasRapidos.scrollLeft = alvo;
+      return;
+    }
+
+    /* sem o snap durante a animação, senão cada quadro pula para a página mais próxima */
+    diasRapidos.classList.add('is-deslizando');
+
+    const duracao = 600;
+    const t0 = performance.now();
+    const suavizar = function (t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    function passo(agora) {
+      const t = Math.min(1, (agora - t0) / duracao);
+      diasRapidos.scrollLeft = inicio + distancia * suavizar(t);
+
+      if (t < 1) {
+        animacaoDoCarrossel = window.requestAnimationFrame(passo);
+      } else {
+        animacaoDoCarrossel = null;
+        diasRapidos.scrollLeft = alvo;
+        diasRapidos.classList.remove('is-deslizando');
+      }
+    }
+
+    animacaoDoCarrossel = window.requestAnimationFrame(passo);
+  }
+
+  /* Rótulo do mês: o atual vem para a frente e apaga; o novo aparece de trás. */
+  let trocaDeRotulo = 0;
+
+  function trocarRotulo(elemento, texto) {
+    if (!elemento || elemento.dataset.rotulo === texto) return;
+
+    if (!elemento.dataset.rotulo || reduzirMovimento()) {
+      elemento.dataset.rotulo = texto;
+      elemento.textContent = texto;
+      return;
+    }
+
+    const marca = ++trocaDeRotulo;
+
+    const saida = elemento.animate(
+      [
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.05)' },
+      ],
+      { duration: 120, easing: 'ease-in' }
+    );
+
+    saida.onfinish = function () {
+      if (marca !== trocaDeRotulo) return;
+
+      elemento.dataset.rotulo = texto;
+      elemento.textContent = texto;
+      elemento.animate(
+        [
+          { opacity: 0, transform: 'scale(0.94)' },
+          { opacity: 1, transform: 'scale(1)' },
+        ],
+        { duration: 220, easing: 'ease-out' }
+      );
+    };
+  }
+
   function atualizarPagina(indice) {
     if (!blocosDeDias.length) return;
 
     paginaAtual = Math.max(0, Math.min(indice, blocosDeDias.length - 1));
 
-    if (mesAtual) mesAtual.textContent = blocosDeDias[paginaAtual].rotulo;
+    if (mesAtual) trocarRotulo(mesAtual, blocosDeDias[paginaAtual].rotulo);
 
     if (contadorPagina) {
       contadorPagina.textContent = paginaAtual + 1 + ' de ' + blocosDeDias.length;
@@ -269,6 +363,7 @@
 
     const alvo = Math.max(0, Math.min(indice, blocosDeDias.length - 1));
 
+    cancelarDeslize();
     diasRapidos.scrollTo({
       left: alvo * diasRapidos.clientWidth,
       behavior: suave === false ? 'auto' : 'smooth',
@@ -637,6 +732,7 @@
       }
 
       campoData.value = isoParaBr(iso);
+      marcarDia(iso);
       estado.data = iso;
       return true;
     }
@@ -715,6 +811,47 @@
     });
   });
 
+  /**
+   * Ao completar a data digitada: leva o carrossel até o dia (sem selecioná-lo)
+   * e avisa quando a data não serve. A seleção só acontece no Continuar.
+   */
+  function acompanharDataDigitada(texto) {
+    const iso = brParaIso(texto);
+
+    if (!iso) {
+      mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
+      return;
+    }
+
+    const indice = blocosDeDias.findIndex(function (bloco) {
+      return bloco.dias.some(function (data) {
+        return U.toISO(data) === iso;
+      });
+    });
+
+    if (indice >= 0 && diasRapidos) {
+      deslizarAte(indice * diasRapidos.clientWidth);
+
+      const carrossel = document.querySelector('.day-carousel');
+      if (carrossel) {
+        carrossel.scrollIntoView({
+          behavior: reduzirMovimento() ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    }
+
+    const data = U.parseISO(iso);
+
+    if (!U.diaAberto(data)) {
+      mostrarErro(2, 'Não há atendimento nesse dia. Escolha outra data.');
+    } else if (iso < U.hojeISO()) {
+      mostrarErro(2, 'Essa data já passou. Escolha uma data futura.');
+    } else if (limiteMaximo && iso > limiteMaximo) {
+      mostrarErro(2, 'Escolha uma data dentro dos próximos ' + F.agenda.diasAFrente + ' dias.');
+    }
+  }
+
   if (campoData) {
     campoData.addEventListener('input', function () {
       /* aceita só números e vai montando dd/mm/aaaa; data colada em ISO passa direto */
@@ -723,23 +860,17 @@
       }
       limparErros();
 
-      if (campoData.value.length === 10) {
-        const iso = brParaIso(campoData.value);
-        if (iso) escolherData(iso);
-        else mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
-      }
-    });
-
-    campoData.addEventListener('change', function () {
-      if (!campoData.value.trim()) return;
-      const iso = brParaIso(campoData.value);
-      if (iso) escolherData(iso);
-      else mostrarErro(2, 'Data inválida. Digite no formato dd/mm/aaaa.');
+      if (campoData.value.length === 10) acompanharDataDigitada(campoData.value);
     });
   }
 
   /* Carrossel de dias: rolagem nativa no toque, arrasto no mouse */
   if (diasRapidos) {
+    /* Se a pessoa tocar/rolar no meio do deslize automático, o deslize para. */
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (nome) {
+      diasRapidos.addEventListener(nome, cancelarDeslize, { passive: true });
+    });
+
     diasRapidos.addEventListener(
       'scroll',
       function () {
