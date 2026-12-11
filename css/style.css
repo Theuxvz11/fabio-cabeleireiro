@@ -708,7 +708,7 @@ ol {
 }
 
 .footer-brand {
-  display: grid;
+  display: flex;
   gap: var(--spacing-4);
   align-content: start;
 }
