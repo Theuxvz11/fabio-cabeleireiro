@@ -14,7 +14,7 @@ window.FABIO = {
 
   whatsapp: {
     // Formato internacional, só números: 55 + DDD + número
-    numero: '+55 38 99961-8150',
+    numero: '38999618150',
     exibicao: '(38) 99961-8150',
   },
 
