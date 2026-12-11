@@ -714,7 +714,7 @@ ol {
 }
 
 .footer-brand p {
-  max-width: 34ch;
+  max-width: 50ch;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
