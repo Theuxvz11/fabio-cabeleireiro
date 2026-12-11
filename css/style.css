@@ -708,13 +708,13 @@ ol {
 }
 
 .footer-brand {
-  display: flex;
+  display: grid;
   gap: var(--spacing-4);
   align-content: start;
 }
 
 .footer-brand p {
-  max-width: 50ch;
+  max-width: 34ch;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
