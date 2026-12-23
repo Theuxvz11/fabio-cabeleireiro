@@ -175,13 +175,6 @@
     gravarJSON(CHAVE, lista);
   }
 
-  function removerAgendamento(indice) {
-    const lista = agendamentosSalvos();
-    if (indice < 0 || indice >= lista.length) return;
-    lista.splice(indice, 1);
-    gravarJSON(CHAVE, lista);
-  }
-
   function estaOcupado(iso, hora) {
     if (!agenda.bloquearRepetidos) return false;
     return agendamentosSalvos().some(function (item) {
@@ -215,7 +208,6 @@
     servicoPorId: servicoPorId,
     agendamentosSalvos: agendamentosSalvos,
     salvarAgendamento: salvarAgendamento,
-    removerAgendamento: removerAgendamento,
     estaOcupado: estaOcupado,
     ultimoNome: ultimoNome,
     guardarNome: guardarNome,

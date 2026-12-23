@@ -641,93 +641,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Meus pedidos — o que já foi pedido neste navegador
-     ------------------------------------------------------------------------ */
-
-  const meusPedidos = document.querySelector('[data-meus-pedidos]');
-  const meusPedidosLista = document.querySelector('[data-meus-pedidos-lista]');
-  const meusPedidosContagem = document.querySelector('[data-meus-pedidos-contagem]');
-  const meusPedidosAviso = document.querySelector('[data-meus-pedidos-aviso]');
-  const meusPedidosResumo = document.querySelector('[data-meus-pedidos-resumo]');
-
-  function desenharMeusPedidos() {
-    if (!meusPedidos || !meusPedidosLista) return;
-
-    const hoje = U.hojeISO();
-
-    /* guarda o índice original para o cancelamento e esconde os que já passaram */
-    const pedidos = U.agendamentosSalvos()
-      .map(function (pedido, indice) {
-        return { pedido: pedido, indice: indice };
-      })
-      .filter(function (item) {
-        return item.pedido && item.pedido.data && item.pedido.data >= hoje;
-      })
-      .sort(function (a, b) {
-        const chaveA = a.pedido.data + ' ' + (a.pedido.hora || '');
-        const chaveB = b.pedido.data + ' ' + (b.pedido.hora || '');
-        return chaveA.localeCompare(chaveB);
-      });
-
-    const total = pedidos.length;
-
-    meusPedidos.hidden = total === 0;
-
-    if (meusPedidosAviso) meusPedidosAviso.hidden = total === 0;
-    if (meusPedidosResumo) {
-      meusPedidosResumo.textContent =
-        total === 1
-          ? 'Você tem 1 pedido aguardando confirmação.'
-          : 'Você tem ' + total + ' pedidos aguardando confirmação.';
-    }
-    if (meusPedidosContagem) {
-      meusPedidosContagem.textContent = total === 1 ? '1 pedido' : total + ' pedidos';
-    }
-
-    meusPedidosLista.innerHTML = pedidos
-      .map(function (item) {
-        const pedido = item.pedido;
-        const quando =
-          U.dataCurta(pedido.data) +
-          (pedido.hora ? ' · ' + pedido.hora : '') +
-          ' · ' + U.dataLonga(pedido.data).split(',')[0];
-
-        return (
-          '<li class="my-order">' +
-            '<div class="my-order__info">' +
-              '<strong class="my-order__servico">' + escapar(pedido.servicoNome || 'Serviço') + '</strong>' +
-              '<span class="my-order__quando">' + escapar(quando) + '</span>' +
-              '<span class="my-order__status">aguardando</span>' +
-            '</div>' +
-            '<button type="button" class="my-order__cancel" data-cancelar="' + item.indice + '">Cancelar</button>' +
-          '</li>'
-        );
-      })
-      .join('');
-  }
-
-  if (meusPedidosLista) {
-    meusPedidosLista.addEventListener('click', function (evento) {
-      const botao = evento.target.closest('[data-cancelar]');
-      if (!botao) return;
-
-      const indice = Number(botao.dataset.cancelar);
-      const pedido = U.agendamentosSalvos()[indice];
-      if (!pedido) return;
-
-      const ok = window.confirm(
-        'Cancelar o pedido de ' + U.dataCurta(pedido.data) +
-        (pedido.hora ? ' às ' + pedido.hora : '') + '?'
-      );
-      if (!ok) return;
-
-      U.removerAgendamento(indice);
-      desenharMeusPedidos();
-      if (etapa === 3) desenharHorarios();
-    });
-  }
-
-  /* ------------------------------------------------------------------------
      Navegação entre etapas
      ------------------------------------------------------------------------ */
 
@@ -1072,8 +985,6 @@
         status: 'aguardando',
       });
 
-      desenharMeusPedidos();
-
       /* O link é atualizado de novo para garantir os dados mais recentes */
       linkWhats.href = F.whatsapp.montarLink({
         nome: estado.nome,
@@ -1093,7 +1004,6 @@
     desenharServicos();
     limitesDeData();
     desenharDias();
-    desenharMeusPedidos();
 
     if (campoNome) {
       const nomeSalvo = U.ultimoNome();
