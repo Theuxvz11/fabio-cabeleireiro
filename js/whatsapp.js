@@ -9,7 +9,7 @@
 
   function montarMensagem(dados) {
     const linhas = [
-      'Olá! Gostaria de agendar um horário',
+      'Olá! Gostaria de agendar um horário.',
       '',
       '👤 Nome: ' + dados.nome,
       '💇 Serviço: ' + dados.servico.nome,
